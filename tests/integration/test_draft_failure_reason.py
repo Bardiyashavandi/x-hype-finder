@@ -190,10 +190,10 @@ def test_draft_post_error_populates_draft_failure_reason(db_session, monkeypatch
     theme = _run(db_session, monkeypatch, topic_name="AAPL", posts=posts)
 
     assert theme.draft_failure_reason == message
-    assert (
-        db_session.execute(select(DraftPost).where(DraftPost.theme_id == theme.id)).scalar_one_or_none()
-        is None
-    )
+    draft = db_session.execute(
+        select(DraftPost).where(DraftPost.theme_id == theme.id)
+    ).scalar_one_or_none()
+    assert draft is None
 
 
 def test_truncates_overlong_exception_message_to_column_width(db_session, monkeypatch):
@@ -343,4 +343,7 @@ def test_digest_show_reports_missing_draft_with_no_reason_recorded_for_legacy_ro
     exit_code = _run_cli(db_session, ["show", str(digest_id)], monkeypatch)
     assert exit_code == 0
     out = capsys.readouterr().out
-    assert "draft:     none — generation failed (no failure reason recorded (pre-dates auditing))" in out
+    assert (
+        "draft:     none — generation failed (no failure reason recorded (pre-dates auditing))"
+        in out
+    )

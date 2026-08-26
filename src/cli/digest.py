@@ -148,7 +148,10 @@ def _print_digest(
                 select(DraftPost).where(DraftPost.theme_id == theme.id)
             ).scalar_one_or_none()
             if draft is None:
-                reason = theme.draft_failure_reason or "no failure reason recorded (pre-dates auditing)"
+                reason = (
+                    theme.draft_failure_reason
+                    or "no failure reason recorded (pre-dates auditing)"
+                )
                 print(f"      draft:     none — generation failed ({reason})")
 
             if full:
