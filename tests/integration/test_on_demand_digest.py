@@ -35,7 +35,14 @@ from src.pipeline.fetch import AuthorMetadata, FetchResult, RawPost
 from src.pipeline.filter import filter_posts
 from src.pipeline.orchestrator import ON_DEMAND_SINGLE_TOPIC_BUDGET_SECONDS, run_digest
 
-NOW = datetime(2026, 7, 22, 12, 0, tzinfo=UTC)
+# Relative to the real clock, not a fixed calendar date — see
+# tests/integration/test_digest_pipeline.py's `NOW` for why a fixed date
+# here eventually falls outside `prune_source_posts_for_topic`'s 30-day
+# retention window and starts silently deleting these tests' own fixture
+# posts. No test in this file currently asserts on SourcePost survival, so
+# that drift wasn't yet failing anything here — fixed anyway so it can't
+# start silently rotting the moment someone adds one.
+NOW = datetime.now(UTC) - timedelta(hours=1)
 
 
 def _config() -> Config:

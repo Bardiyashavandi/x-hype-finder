@@ -51,7 +51,15 @@ from src.pipeline.fetch import AuthorMetadata, FetchResult, RawPost
 from src.pipeline.filter import filter_posts
 from src.pipeline.orchestrator import run_digest
 
-NOW = datetime(2026, 7, 27, 12, 0, tzinfo=UTC)
+# Relative to the real clock, not a fixed calendar date — see
+# tests/integration/test_digest_pipeline.py's `NOW` for why a fixed date
+# here eventually falls outside `prune_source_posts_for_topic`'s 30-day
+# retention window and starts silently deleting these tests' own fixture
+# posts before assertions ever see them. This file's SourcePost assertions
+# (test_source_post_text_never_bleeds_between_users_despite_identical_topic_
+# name et al.) made this one especially urgent: with the old fixed date, it
+# was hours from tipping over the 30-day line at the moment this was fixed.
+NOW = datetime.now(UTC) - timedelta(hours=1)
 
 # Both users track a topic with this exact name — the Independent Test's
 # explicit "overlapping topic names" condition (spec.md User Story 5).
