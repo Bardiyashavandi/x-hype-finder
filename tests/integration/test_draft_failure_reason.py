@@ -171,8 +171,7 @@ _CAUSES = {
     "missing_tool_call": "Claude did not return the expected tool call: [TextBlock(text='oops')]",
     "malformed_tool_input": "Malformed Draft Post tool input: {'draft_text': None}",
     "length_correction_exhausted": (
-        "draft_text still exceeds the 280-character X post limit after "
-        "2 correction attempt(s): 301"
+        "draft_text still exceeds the 280-character X post limit after 2 correction attempt(s): 301"
     ),
 }
 
@@ -254,8 +253,9 @@ def test_existing_and_successful_theme_rows_unaffected(db_session, monkeypatch):
     assert fail_theme.draft_failure_reason == failure_message
     assert fail_theme.confidence_score == 75  # Summarize itself still ran fine
     assert (
-        db_session.execute(select(DraftPost).where(DraftPost.theme_id == fail_theme.id))
-        .scalar_one_or_none()
+        db_session.execute(
+            select(DraftPost).where(DraftPost.theme_id == fail_theme.id)
+        ).scalar_one_or_none()
         is None
     )
 
