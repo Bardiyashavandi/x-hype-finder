@@ -20,7 +20,9 @@ a Theme and the ones Filter excluded — each annotated with its
 not just the shown examples," and every Theme is shown regardless of
 confidence. `--topic <name>` scopes rendering to a single topic, still
 rendering its outcome explicitly (FR-017) even when that topic has no Themes
-this run.
+this run. A Theme with no DraftPost (its Draft Post generation failed —
+`Theme.draft_failure_reason`, src/pipeline/orchestrator.py) is flagged
+inline in both views, not just the underlying `--full` post trail.
 """
 
 from __future__ import annotations
@@ -38,6 +40,7 @@ from src.db.session import get_session
 from src.logging_config import configure_logging
 from src.models.digest import Digest, DigestRunType
 from src.models.digest_topic_result import DigestTopicOutcome, DigestTopicResult
+from src.models.draft_post import DraftPost
 from src.models.source_post import SourcePost
 from src.models.theme import Theme
 from src.models.topic import Topic, TopicStatus
@@ -140,6 +143,13 @@ def _print_digest(
             )
             print(f"      summary:   {theme.summary}")
             print(f"      rationale: {theme.rationale}")
+
+            draft = session.execute(
+                select(DraftPost).where(DraftPost.theme_id == theme.id)
+            ).scalar_one_or_none()
+            if draft is None:
+                reason = theme.draft_failure_reason or "no failure reason recorded (pre-dates auditing)"
+                print(f"      draft:     none — generation failed ({reason})")
 
             if full:
                 # FR-016: every post clustered into this Theme, not just the
