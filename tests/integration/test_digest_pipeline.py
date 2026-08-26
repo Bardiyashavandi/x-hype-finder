@@ -44,7 +44,17 @@ from src.pipeline.fetch import (
 from src.pipeline.filter import filter_posts
 from src.pipeline.orchestrator import run_digest
 
-NOW = datetime(2026, 7, 22, 12, 0, tzinfo=UTC)
+# Relative to the real clock at test-run time, not a fixed calendar date —
+# fixture posts stamped `NOW` must never drift outside `prune_source_posts_
+# for_topic`'s 30-day retention window (src/pipeline/baseline.py), which the
+# orchestrator always calls with its own real `datetime.now(UTC)`, never a
+# test-controlled override. A fixed absolute date here silently rots: it
+# passed when this file was written, then one day started failing for
+# reasons that look unrelated (incident: 2026-08-26, `docs/` — 30 days after
+# the constant was set, `_run_topic_pipeline`'s own prune step began
+# deleting every SourcePost these tests create before assertions ever see
+# them, and no exception is raised anywhere along the way).
+NOW = datetime.now(UTC) - timedelta(hours=1)
 FIXTURES_DIR = Path(__file__).parent.parent / "fixtures"
 
 
