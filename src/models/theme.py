@@ -28,3 +28,11 @@ class Theme(Base):
     spike_ratio: Mapped[float | None] = mapped_column(Numeric, nullable=True)
     cluster_post_count: Mapped[int] = mapped_column(Integer, nullable=False)
     rank: Mapped[int] = mapped_column(Integer, nullable=False)
+    # Populated only when Draft Post generation fails for this Theme (a
+    # DraftPostError caught in src/pipeline/orchestrator.py's
+    # `_create_draft_post`), so the failure is auditable after the fact
+    # instead of living only in that run's stderr log. `None` both for a
+    # Theme with a successful DraftPost and for one that predates this
+    # column — there is no way to backfill an exception message that was
+    # never persisted.
+    draft_failure_reason: Mapped[str | None] = mapped_column(String(500), nullable=True)

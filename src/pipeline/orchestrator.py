@@ -67,6 +67,11 @@ from src.posting.publish import decide_and_publish
 _MIN_EXAMPLE_POSTS = 3
 _MAX_EXAMPLE_POSTS = 5
 
+# Matches Theme.draft_failure_reason's column width (src/models/theme.py) —
+# an exception message longer than this (e.g. one embedding a raw API
+# response repr) is truncated rather than raising on the DB write.
+_DRAFT_FAILURE_REASON_MAX_LENGTH = 500
+
 _FAILURE_OUTCOMES = frozenset(
     {DigestTopicOutcome.FETCH_ERROR, DigestTopicOutcome.INCOMPLETE_RATE_LIMITED}
 )
@@ -385,7 +390,9 @@ def _create_draft_post(
     """Generate a DraftPost for `theme` and assign its `status` exactly once,
     per the PostingMode in effect right now (T057, data-model.md). A Draft
     Post failure only skips this theme's draft — the Theme itself still
-    appears in the digest either way (contracts/external-integrations.md § LLM)."""
+    appears in the digest either way (contracts/external-integrations.md § LLM).
+    The failure is also persisted onto `theme.draft_failure_reason`, not just
+    logged, so it's auditable after the run's stderr output is gone."""
     try:
         draft_result = generate_draft_post(
             DraftPostInput(
@@ -399,6 +406,7 @@ def _create_draft_post(
         )
     except DraftPostError as exc:
         log.error("Draft Post failed for a theme in topic %s: %s", topic.name, exc)
+        theme.draft_failure_reason = str(exc)[:_DRAFT_FAILURE_REASON_MAX_LENGTH]
         return None
 
     outcome = decide_and_publish(
